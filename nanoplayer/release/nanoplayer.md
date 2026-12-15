@@ -6,10 +6,10 @@ sidebar_label: NanoPlayer v5
 
 ## NanoPlayer {#NanoPlayer}
 
-NanoPlayer (H5Live) Public API Class 5.1.1
+NanoPlayer (H5Live) Public API Class 5.2.0
 
 **Kind**: global class
-**Version**: 5.1.1
+**Version**: 5.2.0
 
 ### new NanoPlayer(playerDivId) {#new_NanoPlayer_new}
 
@@ -358,6 +358,43 @@ Exit fullscreen mode if entered.
 
 ```js
 // player instance of NanoPlayerplayer.exitFullscreen()    .then(function (){        console.log('exitFullscreen resolved');    })    .catch(function(err) {        // error reasons can be 'denied' or 'disabled' (e.g. in audio player mode)        console.log('exitFullscreen rejected: ' + err.reason);    });
+```
+
+### nanoPlayer.updateStyle(style) ⇒ <code>Promise.&lt;(object\|error)&gt;</code> {#NanoPlayer+updateStyle}
+
+Changes the style of the player after setup without restarting playback. Only the given properties are changed, all others keep their current value. Set a property to `undefined` or an empty string to reset it to its default. `poster` takes an image path or URL, `''` removes the poster (`undefined`, `false`, `null` and `0` are accepted as well). The poster image is only loaded while it is visible, a download that has not finished when playback starts or when the poster is removed is cancelled. Fires ['onStyleChange'](#NanoPlayer..event_onStyleChange) if a value has changed. Throws if setup() was never called.
+
+**Kind**: instance method of [<code>NanoPlayer</code>](#NanoPlayer)  
+**Returns**: <code>Promise.&lt;(object\|error)&gt;</code> - Resolves with the complete current style, an object with the same properties as 'config.style'. Rejects with an error object containing `code`, `reason` and `message`: 5301 'invalid' (unknown property, setup only property or invalid value, nothing is changed), 5302 'disabled' (`style.view` is disabled) or 5303 'setup' (setup is in progress or failed, allowed again from ['onReady'](#NanoPlayer..event_onReady) on).  
+**See**: [config](#NanoPlayer..config)  
+<table>
+  <thead>
+    <tr>
+      <th>Param</th><th>Type</th><th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+<tr>
+    <td>style</td><td><code>object</code></td><td><p>The style properties to change, similar to the object &#39;config.style&#39;. Possible properties are: <code>backgroundColor</code>, <code>fullScreenBackgroundColor</code>, <code>symbolColor</code>, <code>controlBarColor</code>, <code>scaling</code>, <code>poster</code>, <code>keepFrame</code>, <code>buttonAnimation</code>, <code>buttonHighlighting</code>, <code>buttonCursor</code>, <code>displayAudioOnly</code>, <code>displayMutedAutoplay</code>, <code>width</code>, <code>height</code>, <code>aspectratio</code>, <code>controls</code>, <code>interactive</code>, <code>centerView</code> and <code>fullScreenControl</code>. The properties <code>view</code> and <code>audioPlayer</code> can only be set in <a href="#NanoPlayer+setup">setup</a>.</p> </td>
+    </tr>  </tbody>
+</table>
+
+#### Example
+
+```js
+// player instance of NanoPlayerplayer.updateStyle({    backgroundColor : '#101010',    symbolColor     : 'orange',    scaling         : 'crop'}).then(function (style) {    console.log('style updated, scaling is ' + style.scaling + ': ' + JSON.stringify(style));}, function (error) {    console.log('updateStyle rejected: ' + error.code + ' ' + error.reason + ', ' + error.message);});
+```
+
+#### Example
+
+```js
+// set, change or remove the posterplayer.updateStyle({ poster: './assets/poster.png' });player.updateStyle({ poster: '' });
+```
+
+#### Example
+
+```js
+// switch the scaling on device rotation without a new setup// (listen to matchMedia, 'orientationchange' fires before the new size is known)var portrait = window.matchMedia('(orientation: portrait)');var applyScaling = function () {    player.updateStyle({ scaling: portrait.matches ? 'crop' : 'letterbox' });};portrait.addEventListener('change', applyScaling);applyScaling();
 ```
 
 ### "onReady" {#NanoPlayer..event_onReady}
@@ -1610,6 +1647,46 @@ The fullscreen change event to pass in the 'config.events' object at the setup c
 // player instance of NanoPlayervar onFullscreenChange = function (event) {    console.log('FullscreenChange');    if (event.data.entered === true) {         console.log('Fullscreen Mode Entered');    }};config.events.onFullscreenChange = onFullscreenChange;player.setup(config).then(function (config) {    console.log('setup ok with config: ' + JSON.stringify(config));}, function (error) {    console.log(error);});
 ```
 
+### "onStyleChange" {#NanoPlayer..event_onStyleChange}
+
+The style change event to pass in the 'config.events' object at the setup call. Fires if the style of the player has been changed by ['updateStyle'](#NanoPlayer+updateStyle). Does not fire if the update did not change any value.
+
+**Kind**: event emitted by [<code>NanoPlayer</code>](#NanoPlayer)  
+**See**: [config](#NanoPlayer..config)  
+**Properties**
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th><th>Type</th><th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+<tr>
+    <td>name</td><td><code>string</code></td><td><p>The event name.</p> </td>
+    </tr><tr>
+    <td>player</td><td><code>string</code></td><td><p>The player name (id of the playerDiv).</p> </td>
+    </tr><tr>
+    <td>id</td><td><code>string</code></td><td><p>The unique id of the player instance.</p> </td>
+    </tr><tr>
+    <td>version</td><td><code>string</code></td><td><p>The version of the player.</p> </td>
+    </tr><tr>
+    <td>data</td><td><code>object</code></td><td><p>The data object.</p> </td>
+    </tr><tr>
+    <td>data.style</td><td><code>object</code></td><td><p>The complete style after the update, similar to the object &#39;config.style&#39;.</p> </td>
+    </tr><tr>
+    <td>data.changed</td><td><code>Array.&lt;string&gt;</code></td><td><p>The names of the style properties that have been changed.</p> </td>
+    </tr><tr>
+    <td>state</td><td><code><a href="#NanoPlayer..state">state</a></code></td><td><p>The player state.</p> </td>
+    </tr>  </tbody>
+</table>
+
+#### Example
+
+```js
+// player instance of NanoPlayervar onStyleChange = function (event) {    console.log('StyleChange: ' + event.data.changed.join(', '));};config.events.onStyleChange = onStyleChange;player.setup(config).then(function (config) {    console.log('setup ok with config: ' + JSON.stringify(config));}, function (error) {    console.log(error);});
+```
+
 ### "onActiveVideoElementChange" {#NanoPlayer..event_onActiveVideoElementChange}
 
 The event that fires when the active video element for playback has been created and if the element has been changed in case of a stream switch on iOS (HLS playback on iOS requires two video elements for a smooth stream switch behaviour).
@@ -1895,6 +1972,8 @@ The config object to pass as param for the 'setup' call.
     <td>[events.onServerInfo]</td><td><code>function</code></td><td></td><td><p>Fires if h5live server info is available.</p> </td>
     </tr><tr>
     <td>[events.onFullscreenChange]</td><td><code>function</code></td><td></td><td><p>Fires if the fullscreen mode of the player has changed.</p> </td>
+    </tr><tr>
+    <td>[events.onStyleChange]</td><td><code>function</code></td><td></td><td><p>Fires if the style of the player has been changed by &#39;updateStyle&#39;.</p> </td>
     </tr><tr>
     <td>[tweaks]</td><td><code>object</code></td><td></td><td><p>The object to tweak the player (only h5live).</p> </td>
     </tr><tr>
@@ -2188,7 +2267,7 @@ The possible error codes in a onError event.
     </tr><tr>
     <td>5001</td><td></td><td><p>An exception was thrown during setup.</p> </td>
     </tr><tr>
-    <td>5002</td><td></td><td><p>This browser does not fully support HTML5 and H5Live. Supported are: Chrome &gt;=54 (Windows, MacOSX, Android), Firefox &gt;=48 (Windows, MacOSX, Android), Microsoft Edge (Windows), Microsoft Internet Explorer 11 (at least Windows 8), Safari (MacOSX &amp; at least iOS 10).</p> </td>
+    <td>5002</td><td></td><td><p>This browser does not fully support HTML5 and H5Live. Supported are: Chromium-based browsers &gt;=60 (Chrome, Edge, Opera; Windows, macOS, Linux, Android), Firefox &gt;=55, Safari &gt;=11 (macOS, iOS), Edge (Trident) &gt;=15. Internet Explorer is not supported.</p> </td>
     </tr><tr>
     <td>5003</td><td></td><td><p>A forced tech is not supported by your browser.</p> </td>
     </tr><tr>
