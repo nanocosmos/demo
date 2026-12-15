@@ -3,8 +3,8 @@
  *
  * @file bintu.js - Bintu Streaming API Class for HTML5 Web Browsers.
  * @author nanocosmos IT GmbH
- * @copyright (c) 2016-2024 nanocosmos IT GmbH. All rights reserved.
- * @version 1.3.0
+ * @copyright (c) 2016-2026 nanocosmos IT GmbH. All rights reserved.
+ * @version 1.3.1
  * @license nanoStream Software/Service License - All Rights Reserved
  */
 
@@ -16,8 +16,8 @@
     /**
      * Bintu Streaming API.
      * @class Bintu
-     * @classdesc Bintu Streaming API Class Version 1.3.0
-     * @version 1.3.0
+     * @classdesc Bintu Streaming API Class Version 1.3.1
+     * @version 1.3.1
      * @constructor
      * @param {string} apiUrl - The base url to the Bintu API.
      * @param {string} [apiKey] - The apikey to use with Bintu API.
@@ -170,6 +170,9 @@
     var proto = Bintu.prototype;
     var exports = this;
 
+    // The maximum duration of a request in milliseconds.
+    var REQUEST_TIMEOUT = 20000;
+
     var Request = function Request (method, url, header, async) {
         this.method = method || 'GET';
         this.url = url || 'http://localhost:8088';
@@ -180,6 +183,8 @@
                 function (resolve, reject) {
                     var request = new XMLHttpRequest();
                     request.open(this.method, this.url, this.async);
+                    // Limits the duration of a request, so an unanswered request is rejected with 'ontimeout' instead of pending indefinitely.
+                    request.timeout = REQUEST_TIMEOUT;
                     for (var a in this.header) {
                         if (Object.prototype.hasOwnProperty.call(this.header, a)) {
                             request.setRequestHeader(a, this.header[a]);
@@ -449,14 +454,14 @@
                 var paramsObject = getFlatObject(params, '.', 10, 0);
                 var urlQueryParams = getUrlQuery(paramsObject);
 
+                // A GET request carries no body, hence no 'Content-Type' header is set.
+                // Without a key header the request stays CORS-safelisted, so the browser sends no preflight (OPTIONS) request.
                 var request = new Request('GET', this.apiUrl + '/stream/' + streamId + urlQueryParams);
                 request.header = (this.keyMode === 'api' && this.apiKey) ? {
                     'Accept'         : 'application/json',
-                    'Content-Type'   : 'application/json',
                     'X-BINTU-APIKEY' : this.apiKey
                 } : {
-                    'Accept'       : 'application/json',
-                    'Content-Type' : 'application/json; charset=utf-8'
+                    'Accept': 'application/json'
                 };
 
                 return request.Send()
@@ -536,14 +541,14 @@
                 var urlQueryParams = getUrlQuery(paramsObject);
 
                 // new route: /stream/{id}/group?profile=player
+                // A GET request carries no body, hence no 'Content-Type' header is set.
+                // Without a key header the request stays CORS-safelisted, so the browser sends no preflight (OPTIONS) request.
                 var request = new Request('GET', this.apiUrl + '/stream/' + streamId + '/group' + urlQueryParams);
                 request.header = (this.keyMode === 'api' && this.apiKey) ? {
                     'Accept'         : 'application/json',
-                    'Content-Type'   : 'application/json',
                     'X-BINTU-APIKEY' : this.apiKey
                 } : {
-                    'Accept'       : 'application/json',
-                    'Content-Type' : 'application/json; charset=utf-8'
+                    'Accept': 'application/json'
                 };
 
                 return request.Send()
@@ -641,10 +646,10 @@
                     url += filter.getQueryString(false);
                 }
 
+                // A GET request carries no body, hence no 'Content-Type' header is set.
                 var request = new Request('GET', url);
                 request.header = {
                     'Accept'         : 'application/json',
-                    'Content-Type'   : 'application/json',
                     'X-BINTU-APIKEY' : this.apiKey
                 };
 
@@ -741,10 +746,10 @@
                 if (filter instanceof Bintu.StreamFilter) {
                     url += filter.getQueryString(true);
                 }
+                // A GET request carries no body, hence no 'Content-Type' header is set.
                 var request = new Request('GET', url);
                 request.header = {
                     'Accept'            : 'application/json',
-                    'Content-Type'      : 'application/json',
                     'X-BINTU-PLAYERKEY' : this.playerKey
                 };
 
