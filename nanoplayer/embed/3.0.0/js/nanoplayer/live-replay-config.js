@@ -11,8 +11,8 @@
 // Needs NANOPLAYER-CONFIG.JS loaded first: nanoPlayerConfig, params and paramsObject come from there,
 // and LIVE-REPLAY-EVENTS.JS for liveReplayEvents.
 
-// live + replay player (fonts included) - major version 1, always the latest 1.x
-var liveReplayUrl = 'https://demo.nanocosmos.de/nanoplayer/live-replay/live-replay.1.min.js';
+// live + replay player (fonts included) - major version 2, always the latest 2.x
+var liveReplayUrl = 'https://demo.nanocosmos.de/nanoplayer/live-replay/live-replay.2.min.js';
 // hls.js for the recording, pinned to a tested version - change it here to upgrade
 var liveReplayHlsUrl = 'https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js';
 
